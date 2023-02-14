@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/wesleylima/palantir-proxy/pkg/router"
+	"github.com/wesleyskap/palantir-proxy/pkg/router"
 )
 
 // HealthChecker actively polls target endpoints to verify health.

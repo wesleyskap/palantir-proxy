@@ -3,7 +3,7 @@ package loadbalancer
 import (
 	"testing"
 
-	"github.com/wesleylima/palantir-proxy/pkg/router"
+	"github.com/wesleyskap/palantir-proxy/pkg/router"
 )
 
 func TestRoundRobinBalancer(t *testing.T) {

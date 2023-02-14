@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/wesleylima/palantir-proxy/pkg/router"
+	"github.com/wesleyskap/palantir-proxy/pkg/router"
 )
 
 var (

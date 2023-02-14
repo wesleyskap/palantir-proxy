@@ -1,3 +1,3 @@
-module github.com/wesleylima/palantir-proxy
+module github.com/wesleyskap/palantir-proxy
 
 go 1.14

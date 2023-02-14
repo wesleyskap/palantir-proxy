@@ -5,7 +5,7 @@ import (
 	"errors"
 	"io/ioutil"
 
-	"github.com/wesleylima/palantir-proxy/pkg/router"
+	"github.com/wesleyskap/palantir-proxy/pkg/router"
 )
 
 var (

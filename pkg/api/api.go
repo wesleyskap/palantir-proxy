@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/wesleylima/palantir-proxy/pkg/router"
+	"github.com/wesleyskap/palantir-proxy/pkg/router"
 )
 
 // Server exposes REST management endpoints for Palantir Proxy.

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/wesleylima/palantir-proxy/pkg/router"
+	"github.com/wesleyskap/palantir-proxy/pkg/router"
 )
 
 func TestHealthChecker(t *testing.T) {
