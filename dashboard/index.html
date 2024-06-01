@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Palantír Proxy - Middle-earth Vision Dashboard</title>
+  <style>
+    :root {
+      --bg-dark: #0a0c10;
+      --card-bg: rgba(18, 24, 38, 0.75);
+      --card-border: rgba(99, 102, 241, 0.2);
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.4);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg-dark); color: var(--text-main); min-height: 100vh; padding: 2rem; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--card-border); }
+    h1 { font-size: 1.75rem; color: #fff; text-shadow: 0 0 12px var(--accent-glow); }
+    .badge { background: rgba(99, 102, 241, 0.15); border: 1px solid var(--accent); color: var(--accent); padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .card { background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--card-border); border-radius: 12px; padding: 1.5rem; }
+    .card h3 { color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; margin-bottom: 0.5rem; }
+    .card .val { font-size: 2rem; font-weight: bold; color: #fff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    th { color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; }
+    .status-healthy { color: var(--success); font-weight: 600; }
+    .status-unhealthy { color: var(--danger); font-weight: 600; }
+    .btn { background: var(--accent); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .btn:hover { background: #4f46e5; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Palantír Proxy Dashboard</h1>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">Seeing stone of microservices and real-time observability</p>
+    </div>
+    <span class="badge">Version 1.0.0</span>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Active Routes</h3>
+      <div class="val" id="active-routes">3</div>
+    </div>
+    <div class="card">
+      <h3>Backend Status</h3>
+      <div class="val status-healthy" id="healthy-nodes">Healthy</div>
+    </div>
+    <div class="card">
+      <h3>Circuit Breaker</h3>
+      <div class="val" style="color: var(--success);" id="cb-status">CLOSED</div>
+    </div>
+    <div class="card">
+      <h3>Total Requests</h3>
+      <div class="val" id="req-count">1,248</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>Registered Service Routes</h2>
+      <button class="btn" onclick="alert('Use POST /api/v1/routes to register routes dynamically')">+ Add Route</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Host Match</th>
+          <th>Path Prefix</th>
+          <th>Target Upstream</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="routes-table">
+        <tr>
+          <td>user-service</td>
+          <td>users.local</td>
+          <td>/users</td>
+          <td>http://127.0.0.1:8081</td>
+          <td><span class="status-healthy">ONLINE</span></td>
+        </tr>
+        <tr>
+          <td>order-service</td>
+          <td>orders.local</td>
+          <td>/orders</td>
+          <td>http://127.0.0.1:8082</td>
+          <td><span class="status-healthy">ONLINE</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
