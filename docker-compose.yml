@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  palantir:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - PALANTIR_PORT=8080
+
+  web-service-1:
+    image: nginx:alpine
+    labels:
+      - "palantir.enable=true"
+      - "palantir.http.routers.name=web-1"
+      - "palantir.http.routers.host=web.local"
+      - "palantir.http.routers.path_prefix=/"
+      - "palantir.http.services.port=80"
+
+  web-service-2:
+    image: nginx:alpine
+    labels:
+      - "palantir.enable=true"
+      - "palantir.http.routers.name=web-2"
+      - "palantir.http.routers.host=web.local"
+      - "palantir.http.routers.path_prefix=/"
+      - "palantir.http.services.port=80"

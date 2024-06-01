@@ -1,0 +1,11 @@
+port: 8080
+routes:
+  - id: api-gateway
+    host: api.local
+    path_prefix: /api
+    priority: 10
+    targets:
+      - url: http://127.0.0.1:8081
+        weight: 1
+      - url: http://127.0.0.1:8082
+        weight: 1
