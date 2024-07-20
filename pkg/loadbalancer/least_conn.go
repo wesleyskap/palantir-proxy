@@ -39,7 +39,7 @@ func (lc *LeastConn) Release(targetURL string) {
 	lc.mu.RLock()
 	counter, exists := lc.connections[targetURL]
 	lc.mu.RUnlock()
-	if exists {
+	if exists && atomic.LoadInt64(counter) > 0 {
 		atomic.AddInt64(counter, -1)
 	}
 }
