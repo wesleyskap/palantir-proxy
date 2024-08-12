@@ -2,6 +2,8 @@
 
 import (
 	"net/http"
+	"path"
+	"strings"
 )
 
 // HeaderModifier mutates request and response headers.
@@ -37,7 +39,7 @@ func (hm *HeaderModifier) Middleware(next http.Handler) http.Handler {
 	})
 }
 
-// PathRewriter modifies request URL paths by stripping or replacing prefixes.
+// PathRewriter modifies request URL paths by stripping or replacing prefixes with path cleansing.
 // Struct fields are ordered from largest byte size to smallest.
 type PathRewriter struct {
 	stripPrefix string
@@ -52,20 +54,20 @@ func NewPathRewriter(stripPrefix, addPrefix string) *PathRewriter {
 	}
 }
 
-// Middleware returns an HTTP handler modifying the request URL path.
+// Middleware returns an HTTP handler modifying the request URL path safely.
 func (pr *PathRewriter) Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		path := r.URL.Path
-		if pr.stripPrefix != "" && len(path) >= len(pr.stripPrefix) && path[:len(pr.stripPrefix)] == pr.stripPrefix {
-			path = path[len(pr.stripPrefix):]
-			if len(path) == 0 || path[0] != '/' {
-				path = "/" + path
+		reqPath := path.Clean(r.URL.Path)
+		if pr.stripPrefix != "" && strings.HasPrefix(reqPath, pr.stripPrefix) {
+			reqPath = strings.TrimPrefix(reqPath, pr.stripPrefix)
+			if !strings.HasPrefix(reqPath, "/") {
+				reqPath = "/" + reqPath
 			}
 		}
 		if pr.addPrefix != "" {
-			path = pr.addPrefix + path
+			reqPath = path.Join(pr.addPrefix, reqPath)
 		}
-		r.URL.Path = path
+		r.URL.Path = path.Clean(reqPath)
 		next.ServeHTTP(w, r)
 	})
 }
