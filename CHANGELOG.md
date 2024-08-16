@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.2.0] - 2024-08-16
+
+### Added
+- **Header Modification Middleware (`pkg/middleware/rewrite.go`)**: Custom request/response header injection and deletion.
+- **URL Path Rewriter Middleware (`pkg/middleware/rewrite.go`)**: Prefix stripping, prepending, and path sanitization.
+
 ## [1.1.0] - 2024-07-24
 
 ### Added
