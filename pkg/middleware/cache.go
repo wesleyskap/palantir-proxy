@@ -52,3 +52,59 @@ func (cs *CacheStore) Set(key string, status int, headers map[string][]string, b
 		expiresAt: time.Now().Add(cs.ttl),
 	}
 }
+
+import (
+	"bytes"
+	"net/http"
+)
+
+type responseCaptureWriter struct {
+	http.ResponseWriter
+	body   *bytes.Buffer
+	status int
+}
+
+func (w *responseCaptureWriter) WriteHeader(status int) {
+	w.status = status
+	w.ResponseWriter.WriteHeader(status)
+}
+
+func (w *responseCaptureWriter) Write(b []byte) (int, error) {
+	w.body.Write(b)
+	return w.ResponseWriter.Write(b)
+}
+
+// Middleware creates an HTTP middleware caching GET and HEAD requests.
+func (cs *CacheStore) Middleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		key := r.Method + ":" + r.URL.RequestURI()
+		if item, hit := cs.Get(key); hit {
+			for k, values := range item.headers {
+				for _, v := range values {
+					w.Header().Add(k, v)
+				}
+			}
+			w.Header().Set("X-Cache", "HIT")
+			w.WriteHeader(item.status)
+			w.Write(item.body)
+			return
+		}
+
+		recorder := &responseCaptureWriter{
+			ResponseWriter: w,
+			body:           &bytes.Buffer{},
+			status:         http.StatusOK,
+		}
+		w.Header().Set("X-Cache", "MISS")
+		next.ServeHTTP(recorder, r)
+
+		if recorder.status >= 200 && recorder.status < 300 {
+			cs.Set(key, recorder.status, w.Header().Clone(), recorder.body.Bytes())
+		}
+	})
+}
