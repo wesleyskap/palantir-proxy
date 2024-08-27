@@ -1,6 +1,9 @@
 ﻿package middleware
 
 import (
+	"bytes"
+	"net/http"
+	"strings"
 	"sync"
 	"time"
 )
@@ -53,11 +56,6 @@ func (cs *CacheStore) Set(key string, status int, headers map[string][]string, b
 	}
 }
 
-import (
-	"bytes"
-	"net/http"
-)
-
 type responseCaptureWriter struct {
 	http.ResponseWriter
 	body   *bytes.Buffer
@@ -74,10 +72,11 @@ func (w *responseCaptureWriter) Write(b []byte) (int, error) {
 	return w.ResponseWriter.Write(b)
 }
 
-// Middleware creates an HTTP middleware caching GET and HEAD requests.
+// Middleware creates an HTTP middleware caching GET and HEAD requests with Cache-Control support.
 func (cs *CacheStore) Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		cc := r.Header.Get("Cache-Control")
+		if strings.Contains(cc, "no-cache") || (r.Method != http.MethodGet && r.Method != http.MethodHead) {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -103,7 +102,7 @@ func (cs *CacheStore) Middleware(next http.Handler) http.Handler {
 		w.Header().Set("X-Cache", "MISS")
 		next.ServeHTTP(recorder, r)
 
-		if recorder.status >= 200 && recorder.status < 300 {
+		if recorder.status >= 200 && recorder.status < 300 && !strings.Contains(recorder.Header().Get("Cache-Control"), "no-store") {
 			cs.Set(key, recorder.status, w.Header().Clone(), recorder.body.Bytes())
 		}
 	})
