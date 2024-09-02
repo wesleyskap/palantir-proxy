@@ -17,7 +17,7 @@ type CacheItem struct {
 	status    int
 }
 
-// CacheStore holds in-memory HTTP response caches.
+// CacheStore holds in-memory HTTP response caches with automatic memory reclamation.
 // Struct fields are ordered from largest byte size to smallest.
 type CacheStore struct {
 	mu    sync.RWMutex
@@ -27,10 +27,26 @@ type CacheStore struct {
 
 // NewCacheStore initializes a thread-safe CacheStore.
 func NewCacheStore(ttl time.Duration) *CacheStore {
-	return &CacheStore{
+	cs := &CacheStore{
 		items: make(map[string]*CacheItem),
 		ttl:   ttl,
 	}
+	return cs
+}
+
+// PurgeExpired reclaims memory by deleting all expired cache keys.
+func (cs *CacheStore) PurgeExpired() int {
+	cs.mu.Lock()
+	defer cs.mu.Unlock()
+	now := time.Now()
+	purged := 0
+	for k, item := range cs.items {
+		if now.After(item.expiresAt) {
+			delete(cs.items, k)
+			purged++
+		}
+	}
+	return purged
 }
 
 // Get retrieves a cached item if it has not expired.
