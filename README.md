@@ -1,10 +1,13 @@
-# Palantir Proxy
+﻿# Palantir Proxy
 
-Palantir Proxy is a modern, high-performance reverse proxy and load balancer for microservices architecture inspired by Traefik. It features dynamic service discovery, zero-downtime hot-reloading, resilience mechanisms (circuit breaking, retries, rate limiting), multi-protocol support (HTTP/1.1, HTTP/2, WebSockets, gRPC), Prometheus metrics, structured JSON access logging, REST management API, and an embedded dark glassmorphism Web Dashboard.
+Palantir Proxy is a modern, high-performance reverse proxy and load balancer for microservices architecture inspired by Traefik. It features dynamic service discovery, zero-downtime hot-reloading, resilience mechanisms (circuit breaking, retries, rate limiting), advanced load balancing (Round Robin, Weighted, Least Connections), header & path rewriting, in-memory response caching, multi-protocol support (HTTP/1.1, HTTP/2, WebSockets, gRPC), Prometheus metrics, structured JSON access logging, REST management API, and an embedded dark glassmorphism Web Dashboard.
 
 ## Features
 
 - Dynamic Service Discovery: Automatic discovery of container workloads via Docker Engine socket and file config watchers.
+- Advanced Load Balancing: Atomic Round Robin, Weighted Round Robin (`pkg/loadbalancer/weighted.go`), and Least Connections (`pkg/loadbalancer/least_conn.go`).
+- Header & Path Rewriting: Prefix stripping, URL rewriting, and custom header injection (`pkg/middleware/rewrite.go`).
+- In-Memory Response Caching: RFC Cache-Control header evaluation with TTL and automatic memory reclamation (`pkg/middleware/cache.go`).
 - Resilience and Health Monitoring: Circuit breakers with finite state machines (Closed, Open, Half-Open), token-bucket rate limiting, exponential backoff retries, and background HTTP/TCP health checks.
 - Multi-Protocol Support: Full proxy support for HTTP/1.1, HTTP/2 (h2c), WebSockets connection hijacking, and gRPC trailers.
 - Observability: Prometheus text format endpoint (/metrics) and structured JSON access logger.
@@ -38,13 +41,15 @@ routes:
     priority: 1
     targets:
       - url: http://127.0.0.1:8081
+        weight: 3
+      - url: http://127.0.0.1:8082
         weight: 1
   - id: order-service
     host: orders.local
     path_prefix: /orders
     priority: 1
     targets:
-      - url: http://127.0.0.1:8082
+      - url: http://127.0.0.1:8083
         weight: 1
 ```
 
@@ -55,31 +60,6 @@ routes:
 ```
 
 Access the Web Dashboard at: `http://localhost:8080/dashboard/`
-
-## Architecture
-
-1. Core Router (`pkg/router`): Evaluates incoming HTTP headers and path rules to select matching routes.
-2. Load Balancer (`pkg/loadbalancer`): Thread-safe Round Robin target selector with atomic counter distribution.
-3. Resilience Middlewares (`pkg/middleware`): Token bucket rate limiters, exponential retries, and circuit breakers.
-4. Service Discovery (`pkg/provider`): Docker socket label parser and dynamic route loader.
-5. Observability (`pkg/metrics`, `pkg/logging`): Prometheus metrics exporter and structured JSON access logs.
-6. Management API (`pkg/api`): REST API for dynamic route creation and monitoring without service restarts.
-
-## REST API Reference
-
-### Create a dynamic route
-
-```http
-POST /api/v1/routes
-Content-Type: application/json
-
-{
-  "id": "billing-service",
-  "host": "billing.local",
-  "path_prefix": "/billing",
-  "target_url": "http://127.0.0.1:9090"
-}
-```
 
 ## Running Tests
 

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.3.0] - 2024-09-03
+
+### Added
+- **In-Memory Response Caching (`pkg/middleware/cache.go`)**: Response caching engine for GET/HEAD methods with TTL expiration, Cache-Control header evaluation, and `PurgeExpired` memory cleanup.
+
 ## [1.2.0] - 2024-08-16
 
 ### Added
